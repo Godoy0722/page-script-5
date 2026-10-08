@@ -193,6 +193,32 @@ cssStyleTemplate.textContent = `
 }
 
 @media only screen and (max-width: 588px) {
+  .menu-button,
+  .menu-button.popup.focus,
+  .menu-button.popup.menu,
+  .menu-button.popup:hover {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box;
+    transform: translateY(0);
+  }
+
+  .menu-button [role="menu"] {
+    min-width: 0;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  .menu-button [role="menuitem"] .label,
+  .menu-button [role="menuitem"] .level {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
   .menu-button:not(.popup) button .skipto-small {
     transition: top 0.35s ease;
     display: inline-block;
@@ -761,7 +787,7 @@ dialog button:hover {
  *
  *   @desc Returns
  *
- *   @param  {String}  colorTheme   -  A string identifying a color theme  
+ *   @param  {String}  colorTheme   -  A string identifying a color theme
  *
  *   @returns {Object}  see @desc
  */
@@ -781,15 +807,15 @@ function getTheme(colorTheme) {
   for (let item in colorThemes) {
     const hostnameSelector = colorThemes[item].hostnameSelector;
     const pathnameSelector = colorThemes[item].pathnameSelector;
-    let hostnameFlag = false; 
-    let pathnameFlag = false; 
+    let hostnameFlag = false;
+    let pathnameFlag = false;
 
     if (hostnameSelector) {
       if (hostname.indexOf(hostnameSelector) >= 0) {
-        if (!hostnameMatch || 
+        if (!hostnameMatch ||
             (colorThemes[hostnameMatch].hostnameSelector.length < hostnameSelector.length)) {
           hostnameMatch = item;
-          hostnameFlag = true; 
+          hostnameFlag = true;
           pathnameMatch = '';
         }
         else {
@@ -804,10 +830,10 @@ function getTheme(colorTheme) {
 
     if (pathnameSelector) {
       if (pathname.indexOf(pathnameSelector) >= 0) {
-        if (!pathnameMatch || 
+        if (!pathnameMatch ||
             (colorThemes[pathnameMatch].pathnameSelector.length < pathnameSelector.length)) {
           pathnameMatch = item;
-          pathnameFlag = true; 
+          pathnameFlag = true;
         }
       }
     }
@@ -818,14 +844,14 @@ function getTheme(colorTheme) {
   }
 
   if (hostandpathnameMatch) {
-    return colorThemes[hostandpathnameMatch];      
+    return colorThemes[hostandpathnameMatch];
   }
   else {
     if (hostnameMatch) {
-      return colorThemes[hostnameMatch];      
+      return colorThemes[hostnameMatch];
     } else {
       if (pathnameMatch) {
-        return colorThemes[pathnameMatch];      
+        return colorThemes[pathnameMatch];
       }
     }
   }
