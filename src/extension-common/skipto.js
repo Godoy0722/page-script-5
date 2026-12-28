@@ -529,6 +529,7 @@
   --skipto-font-family: 'inherit';
   --skipto-font-size: 'inherit';
   --skipto-position-left: '46%';
+  --skipto-position-start: '46%';
 
   --skipto-button-text-color: '#13294b';
   --skipto-button-text-dark-color: '#ffffff';
@@ -600,11 +601,23 @@
 
 .menu-button {
   position: fixed;
-  left: var(--skipto-position-left);
+  inset-inline-start: var(--skipto-position-start);
   z-index: var(--skipto-z-index-1) !important;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* positionLeft is measured from the left side in both directions */
+.container[data-position="left"] .menu-button {
+  inset-inline-start: auto;
+  left: var(--skipto-position-left);
 }
 
 .menu-button button.open {
+  width: max-content;
+  max-width: calc(var(--skipto-viewport-width, 100vw) - var(--skipto-hide-button-width, 0px));
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   margin: 0;
   padding: 2px 4px 4px 4px;
   border-width: 0px 2px 2px 2px;
@@ -649,7 +662,9 @@
   background-color: light-dark(var(--skipto-button-background-color), var(--skipto-button-background-dark-color));
   border-style: solid;
   border-width: 1px 1px 1px 1px;
-  border-radius: 0px 6px 6px 0px;
+  border-radius: 0;
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
   border-color: light-dark(var(--skipto-button-background-color), var(--skipto-button-background-dark-color));
   outline: none;
 }
@@ -659,7 +674,7 @@
   padding: 0;
   position: relative;
   top: 0px;
-  left: -2px;
+  inset-inline-start: -2px;
 }
 
 .menu-button button.hide line {
@@ -738,7 +753,8 @@
 }
 
 .menu-button [role="menu"] {
-  min-width: 16em;
+  min-width: min(16em, var(--skipto-viewport-width, 100vw));
+  box-sizing: border-box;
   display: none;
   margin: 0;
   padding: 0.25rem;
@@ -802,16 +818,23 @@
 }
 
 .menu-button [role="menuitem"] .level {
-  text-align: right;
-  padding-right: 4px;
+  text-align: end;
+  padding-inline-end: 4px;
 }
 
 .menu-button [role="menuitem"] .label {
-  text-align: left;
+  text-align: start;
   margin: 0;
   padding: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+@media only screen and (max-width: 588px) {
+  .menu-button [role="menuitem"] .label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .menu-button [role="menuitem"] .level:first-letter,
@@ -861,6 +884,7 @@
   padding: 3px;
   display: block;
   width: auto;
+  overflow-wrap: anywhere;
   font-weight: bold;
   border-bottom-width: 1px;
   border-bottom-style: solid;
@@ -890,7 +914,7 @@
 .menu-button.popup:hover {
   transform: translateY(0);
   display: block;
-  transition: left 1s ease;
+  transition: left 1s ease, right 1s ease;
   z-index: var(--skipto-z-index-1) !important;
 }
 
@@ -1013,18 +1037,18 @@ dialog .content table {
 dialog .content caption {
   margin: 0;
   padding: 0;
-  padding-left: 0.25em;
-  text-align: left;
+  padding-inline-start: 0.25em;
+  text-align: start;
   font-weight: bold;
 }
 
 dialog .content th {
   margin: 0;
   padding: 0;
-  padding-left: 0.25em;
+  padding-inline-start: 0.25em;
   padding-top: 0.125em;
   padding-bottom: 0.125em;
-  text-align: left;
+  text-align: start;
   font-weight: bold;
   font-size: 11pt;
   border-bottom-width: 1px;
@@ -1039,16 +1063,16 @@ dialog .content td.desc {
   padding-right: 0.25em;
   padding-top: 0.125em;
   padding-bottom: 0.125em;
-  text-align: left;
+  text-align: start;
 }
 
 dialog .content th.shortcut {
-  text-align: left;
+  text-align: start;
   width: 3em;
 }
 
 dialog .content th.desc {
-  text-align: left;
+  text-align: start;
   width: 12em;
 }
 
@@ -1057,8 +1081,8 @@ dialog .content table tr:nth-child(even) {
 }
 
 dialog .buttons {
-  float: right;
-  margin-right: 0.5em;
+  float: inline-end;
+  margin-inline-end: 0.5em;
   margin-bottom: 0.5em;
 }
 
@@ -1167,6 +1191,8 @@ dialog button:hover {
   box-sizing: border-box;
   pointer-events:none;
   z-index: var(--skipto-z-index-highlight);
+  /* positioned with the physical coordinates of the highlighted element */
+  direction: ltr;
 }
 
 #${HIGHLIGHT_ID} .overlay-border {
@@ -1208,7 +1234,7 @@ dialog button:hover {
   margin: 0;
   padding: 2px;
   position: relative;
-  text-align: left;
+  text-align: start;
   font-size: $fontSize;
   font-family: $fontFamily;
   border: var(--skipto-highlight-border-width) solid light-dark($menuBackgroundColor, $menuBackgroundDarkColor);
@@ -1218,6 +1244,9 @@ dialog button:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events:none;
+  width: max-content;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
 }
 
 #${HIGHLIGHT_ID} .overlay-info.hasInfoTop {
@@ -1389,7 +1418,15 @@ dialog button:hover {
     updateStyle(containerNode, '--skipto-font-family', config.fontFamily, theme.fontFamily, d.fontFamily);
     updateStyle(containerNode, '--skipto-font-size',   config.fontSize,   theme.fontSize,   d.fontSize);
 
-    updateStyle(containerNode, '--skipto-position-left',      config.positionLeft,     theme.positionLeft,     d.positionLeft);
+    // positionLeft is measured from the left side, positionStart from the start side
+    if ((typeof config.positionLeft === 'string') && config.positionLeft) {
+      containerNode.setAttribute('data-position', 'left');
+      containerNode.style.setProperty('--skipto-position-left', config.positionLeft);
+    }
+    else {
+      containerNode.removeAttribute('data-position');
+      updateStyle(containerNode, '--skipto-position-start', config.positionStart, theme.positionLeft, d.positionLeft);
+    }
 
     updateStyle(containerNode, '--skipto-menu-text-color',            config.menuTextColor,           theme.menuTextColor,           d.menuTextColor);
     updateStyle(containerNode, '--skipto-menu-text-dark-color',       config.menuTextDarkColor,       theme.menuTextDarkColor,       d.menuTextDarkColor);
@@ -1680,10 +1717,10 @@ dialog button:hover {
     const divPrivacyElem = createElem('div', config.aboutPrivacy, 'privacy');
     contentElem.appendChild(divPrivacyElem);
 
-    const divHappyElem = createElem('div', config.happySkipping, 'happy');
+    const divHappyElem = createElem('div', config.aboutHappy, 'happy');
     contentElem.appendChild(divHappyElem);
 
-    const divVersionElem = createElem('div', config.aboutVersion, 'version');
+    const divVersionElem = createElem('div', config.aboutVersion.replace('%v', VERSION), 'version');
     contentElem.appendChild(divVersionElem);
 
     const divCopyrightElem = createElem('div', config.aboutCopyright, 'copyright');
@@ -1924,6 +1961,8 @@ dialog button:hover {
 
       this.infoElem = document.createElement('div');
       this.infoElem.className = 'overlay-info';
+      // the overlay is left-to-right, the information text keeps its own direction
+      this.infoElem.dir = 'auto';
       this.overlayElem.appendChild(this.infoElem);
 
       this.hiddenElem = document.createElement('div');
@@ -1962,7 +2001,7 @@ dialog button:hover {
                               'Region is hidden';
 
       this.msgElementIsHidden = typeof config.msgElementIsHidden === 'string' ?
-                              config.msgElemenIsHidden :
+                              config.msgElementIsHidden :
                               'Element is hidden';
 
       [this.borderWidth, this.shadowWidth, this.offset, this.fontSize] = getHighlightInfo(config.highlightBorderSize);
@@ -2065,15 +2104,34 @@ dialog button:hover {
 
       this.overlayElem.style.display = 'block';
 
+      // on right-to-left pages the information is shown at the right side
+      this.overlayElem.style.textAlign =
+        getComputedStyle(this.overlayElem.parentNode).direction === 'rtl' ? 'right' : '';
+
       if (info) {
 
         this.infoElem.style.display = 'inline-block';
         this.infoElem.textContent   = info;
 
-        const infoElemOffsetLeft = -1 * (borderWidth + 2 * shadowWidth);
-        this.infoElem.style.left = infoElemOffsetLeft + 'px';
+        // the information wraps at the width of the window and stays inside it,
+        // so it can be read at small widths and large zoom levels
+        const viewportWidth = document.documentElement.clientWidth;
+        this.infoElem.style.maxWidth = viewportWidth + 'px';
+
+        // margin-left, not left: browsers still count the position before a
+        // relative offset when adding a horizontal scrollbar
+        let infoElemOffsetLeft = -1 * (borderWidth + 2 * shadowWidth);
+        this.infoElem.style.marginLeft = infoElemOffsetLeft + 'px';
 
         const infoElemRect    = this.infoElem.getBoundingClientRect();
+        if (infoElemRect.right > viewportWidth) {
+          infoElemOffsetLeft -= Math.min(infoElemRect.right - viewportWidth, infoElemRect.left);
+          this.infoElem.style.marginLeft = infoElemOffsetLeft + 'px';
+        }
+        else if (infoElemRect.left < 0) {
+          infoElemOffsetLeft -= infoElemRect.left;
+          this.infoElem.style.marginLeft = infoElemOffsetLeft + 'px';
+        }
 
         // Is info displayed above or below the highlighted element
         if (adjRect.top >= infoElemRect.height) {
@@ -2162,6 +2220,18 @@ dialog button:hover {
       // Element is near top or left side of screen
         adjRect.left = this.offset;
         adjRect.top = this.offset;
+      }
+
+      // a highlight past the viewport adds a horizontal scrollbar
+      const borderSize = borderWidth + shadowWidth;
+      const minLeft  = window.scrollX + borderSize;
+      const maxRight = window.scrollX + document.documentElement.clientWidth - borderSize;
+      if (adjRect.left < minLeft) {
+        adjRect.width -= minLeft - adjRect.left;
+        adjRect.left = minLeft;
+      }
+      if ((adjRect.left + adjRect.width) > maxRight) {
+        adjRect.width = maxRight - adjRect.left;
       }
 
       return adjRect;
@@ -4407,7 +4477,7 @@ dialog button:hover {
         this.hideButtonNode.addEventListener('click', this.handleHideButtonClick.bind(this));
 
         addEventListener("resize", () => {
-          this.positionHideButton();
+          this.keepInViewport();
         });
 
         // Create menu container
@@ -4482,21 +4552,68 @@ dialog button:hover {
       }
 
       /*
+       * @method isRTL
+       *
+       * @desc Returns true when the menu button is rendered right-to-left
+       *       (e.g. dir="rtl" on the html or body element of the page)
+       */
+      isRTL() {
+        return getComputedStyle(this.menuButtonNode).direction === 'rtl';
+      }
+
+      /*
        * @method positionHideButton
        *
-       * @desc Sets position of hide button to right of open button
-       *       and centers it vertically
+       * @desc Sets position of hide button after the open button (to the right,
+       *       or to the left on right-to-left pages) and centers it vertically
        */
        positionHideButton() {
           const openRect = this.buttonNode.getBoundingClientRect();
           const hideRect = this.hideButtonNode.getBoundingClientRect();
 
-          const left = openRect.width;
+          let left = openRect.width;
+          if (this.isRTL()) {
+            // the open button is at the right side of the menu button container,
+            // which is as wide as the menu when the menu is open
+            const containerRect = this.menuButtonNode.getBoundingClientRect();
+            left = openRect.left - containerRect.left - hideRect.width;
+          }
           const top  = (openRect.height - hideRect.height) / 2;
 
           this.hideButtonNode.style.left = left + 'px';
           this.hideButtonNode.style.top  = top + 'px';
        }
+
+      /*
+       * @method keepInViewport
+       *
+       * @desc Shifts the menu button so the button, the hide button and the
+       *       open menu stay inside the viewport; translate leaves the configured
+       *       position and the popup transform untouched
+       */
+      keepInViewport() {
+        const viewportWidth = document.documentElement.clientWidth;
+        const hideWidth = this.hideButtonNode.getBoundingClientRect().width;
+        this.containerNode.style.setProperty('--skipto-viewport-width', viewportWidth + 'px');
+        this.containerNode.style.setProperty('--skipto-hide-button-width', hideWidth + 'px');
+        this.positionHideButton();
+
+        this.menuButtonNode.style.translate = '';
+        const menuButtonRect = this.menuButtonNode.getBoundingClientRect();
+        const hideRect = this.hideButtonNode.getBoundingClientRect();
+        const leftEdge  = hideRect.width ? Math.min(menuButtonRect.left, hideRect.left) : menuButtonRect.left;
+        const rightEdge = hideRect.width ? Math.max(menuButtonRect.right, hideRect.right) : menuButtonRect.right;
+        let shift = 0;
+        if (rightEdge > viewportWidth) {
+          shift = viewportWidth - rightEdge;
+        }
+        if ((leftEdge + shift) < 0) {
+          shift = -leftEdge;
+        }
+        if (shift) {
+          this.menuButtonNode.style.translate = shift + 'px 0';
+        }
+      }
 
       /*
        * @method setFocusToButton
@@ -5086,16 +5203,7 @@ dialog button:hover {
         this.headingGroupNode.style.maxHeight = h + 'px';
         this.renderMenu(this.config, this.skipToId);
         this.menuNode.style.display = 'block';
-
-        // make sure menu is on screen and not clipped in the right edge of the window
-        const buttonRect = this.buttonNode.getBoundingClientRect();
-        const menuRect = this.menuNode.getBoundingClientRect();
-        const diff = window.innerWidth - buttonRect.left - menuRect.width;
-        if (diff < 0) {
-          if (window.innerWidth < menuRect.width) {
-            this.menuNode.style.left = '0px';
-          }
-        }
+        this.keepInViewport();
 
         this.menuNode.removeAttribute('aria-busy');
         this.buttonNode.setAttribute('aria-expanded', 'true');
@@ -5117,6 +5225,7 @@ dialog button:hover {
         if (this.isOpen()) {
           this.buttonNode.setAttribute('aria-expanded', 'false');
           this.menuNode.style.display = 'none';
+          this.keepInViewport();
           this.highlightElement.removeHighlight();
           this.buttonNode.classList.remove('menu');
           if (moveFocusToButton) {
@@ -5347,11 +5456,11 @@ dialog button:hover {
       }
 
       handleButtonFocus() {
-        this.positionHideButton();
+        this.keepInViewport();
       }
 
       handleButtonBlur() {
-        this.positionHideButton();
+        this.keepInViewport();
       }
 
       handleHideButtonClick(event) {
@@ -5555,6 +5664,10 @@ dialog button:hover {
         if (event.ctrlKey || event.altKey || event.metaKey) {
           return;
         }
+        // Left and right arrows follow the reading direction of the page
+        if (this.isRTL()) {
+          key = {Left: 'ArrowRight', ArrowLeft: 'ArrowRight', Right: 'ArrowLeft', ArrowRight: 'ArrowLeft'}[key] || key;
+        }
         if (event.shiftKey) {
           if (isPrintableCharacter(key)) {
             this.setFocusByFirstCharacter(tgt, key);
@@ -5749,11 +5862,11 @@ dialog button:hover {
   const debug$1 = new DebugLogging('skiptoContent', false);
   debug$1.flag = false;
 
-  /* @class SkipToContent5112
+  /* @class SkipToContent5113
    *
    */
 
-  class SkipToContent5112 extends HTMLElement {
+  class SkipToContent5113 extends HTMLElement {
 
     constructor() {
       // Always call super first in constructor
@@ -5822,7 +5935,7 @@ dialog button:hover {
         aboutSupported: 'true',
         aboutInfoLabel: `About SkipTo.js`,
         aboutHappy: `Happy Skipping!`,
-        aboutVersion: `Version ${VERSION}`,
+        aboutVersion: 'Version %v', // %v is replaced by the version number
         aboutCopyright: 'BSD License, Copyright 2021-2026',
         aboutDescLabel: 'Purpose',
         aboutDesc: 'SkipTo.js is a free and open source utility to support the WCAG 2.4.1 Bypass Block requirement.  ',
@@ -5858,7 +5971,7 @@ dialog button:hover {
 
         // Messages for navigation
 
-        msgElementHidden: 'Element is hidden',
+        msgElementIsHidden: 'Element is hidden',
         msgMessageLabel: 'SkipTo.js Message',
 
         msgNoMoreRegions: 'No more regions',
@@ -5912,6 +6025,7 @@ dialog button:hover {
         fontFamily: '',
         fontSize: '',
         positionLeft: '',
+        positionStart: '',
         menuTextColor: '',
         menuBackgroundColor: '',
         menuitemFocusTextColor: '',
@@ -6277,7 +6391,7 @@ dialog button:hover {
           if (!isExtensionLoaded) {
             if (!isBookmarkletLoaded) {
               removePageSkipTo();
-              window.customElements.define(BOOKMARKLET_ELEMENT_NAME, SkipToContent5112);
+              window.customElements.define(BOOKMARKLET_ELEMENT_NAME, SkipToContent5113);
               skipToContentElem = document.createElement(BOOKMARKLET_ELEMENT_NAME);
               skipToContentElem.setAttribute('version', skipToContentElem.version);
               skipToContentElem.setAttribute('type', type);
@@ -6293,7 +6407,7 @@ dialog button:hover {
           if (!isExtensionLoaded) {
             removePageSkipTo();
             removeBookmarkletSkipTo();
-            window.customElements.define(EXTENSION_ELEMENT_NAME, SkipToContent5112);
+            window.customElements.define(EXTENSION_ELEMENT_NAME, SkipToContent5113);
             skipToContentElem = document.createElement(EXTENSION_ELEMENT_NAME);
             skipToContentElem.setAttribute('version', skipToContentElem.version);
             skipToContentElem.setAttribute('type', type);
@@ -6306,7 +6420,7 @@ dialog button:hover {
 
         default:
           if (!isPageLoaded && !isBookmarkletLoaded && !isExtensionLoaded) {
-            window.customElements.define(PAGE_SCRIPT_ELEMENT_NAME, SkipToContent5112);
+            window.customElements.define(PAGE_SCRIPT_ELEMENT_NAME, SkipToContent5113);
             skipToContentElem = document.createElement(PAGE_SCRIPT_ELEMENT_NAME);
             skipToContentElem.setAttribute('version', skipToContentElem.version);
             skipToContentElem.setAttribute('type', type);
