@@ -1437,7 +1437,7 @@ export default class SkiptoMenuButton {
             case this.config.shortcutRegionComplementary:
               elem = navigateContent('complementary', 'next', this.config.msgHeadingLevel, true);
               if (!elem) {
-                this.shortcutsMessage.open(this.config.msgNoRegionsFound.replace('%r', 'complementary'));
+                this.shortcutsMessage.open(this.config.msgNoRegionsFound.replace('%r', this.config.asideLabel));
               }
               flag = true;
               break;
@@ -1445,7 +1445,7 @@ export default class SkiptoMenuButton {
             case this.config.shortcutRegionMain:
               elem = navigateContent('main', 'next', this.config.msgHeadingLevel, true);
               if (!elem) {
-                this.shortcutsMessage.open(this.config.msgNoRegionsFound.replace('%r', 'main'));
+                this.shortcutsMessage.open(this.config.msgNoRegionsFound.replace('%r', this.config.mainLabel));
               }
               flag = true;
               break;
@@ -1453,7 +1453,7 @@ export default class SkiptoMenuButton {
             case this.config.shortcutRegionNavigation:
               elem = navigateContent('navigation', 'next', this.config.msgHeadingLevel, true);
               if (!elem) {
-                this.shortcutsMessage.open(this.config.msgNoRegionsFound.replace('%r', 'navigation'));
+                this.shortcutsMessage.open(this.config.msgNoRegionsFound.replace('%r', this.config.navLabel));
               }
               flag = true;
               break;
